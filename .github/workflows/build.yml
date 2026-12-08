@@ -18,25 +18,26 @@ jobs:
       - name: Initialize Capacitor and Add iOS
         run: |
           mkdir -p www
-          cp -r *.html www/ 2>/dev/null || true
+          cp -r *.html *.css *.js www/ 2>/dev/null || true
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/ios
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/ios@6
           npx cap init "MyApp" "com.example.myapp" --web-dir=www
           npx cap add ios
 
       - name: Build Unsigned IPA
         run: |
           cd ios/App
-          xcodebuild -project App.xcodeproj \
+          xcodebuild -workspace App.xcworkspace \
             -scheme App \
             -configuration Release \
             -sdk iphoneos \
+            -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
             build
           mkdir -p Payload
-          cp -r build/Release-iphoneos/App.app Payload/
+          cp -r build/Build/Products/Release-iphoneos/App.app Payload/
           zip -r App-Unsigned.ipa Payload
 
       - name: Upload IPA Artifact
