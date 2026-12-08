@@ -1,0 +1,1431 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  
+  <!-- iOS PWA Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="fx-580VN X" />
+  <meta name="theme-color" content="#141619" />
+  <title>CASIO fx-580VN X CLASSWIZ</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --casio-body: #1c1e22;
+      --casio-body-dark: #131518;
+      --lcd-bg: #cdd8cf;
+      --lcd-text: #141c17;
+      --gold-shift: #d4a843;
+      --pink-alpha: #e05a7a;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100dvh;
+      width: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 20%, #2a2e35 0%, #111317 100%);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Calculator Body */
+    .calc-shell {
+      width: 100%;
+      max-width: 400px;
+      height: 100dvh;
+      max-height: 820px;
+      background: linear-gradient(165deg, #25282e 0%, #181a1f 45%, #121417 100%);
+      background-image: 
+        radial-gradient(rgba(255,255,255,0.03) 1px, transparent 0),
+        linear-gradient(165deg, #25282e 0%, #181a1f 45%, #121417 100%);
+      background-size: 6px 6px, 100% 100%;
+      display: flex;
+      flex-direction: column;
+      padding: env(safe-area-inset-top, 10px) 14px env(safe-area-inset-bottom, 12px) 14px;
+      position: relative;
+      box-shadow: 
+        0 25px 60px rgba(0, 0, 0, 0.75),
+        inset 0 1px 1px rgba(255, 255, 255, 0.14),
+        inset 0 -2px 6px rgba(0, 0, 0, 0.8);
+    }
+
+    @media (min-width: 440px) {
+      .calc-shell {
+        height: 94dvh;
+        border-radius: 26px;
+        border: 2px solid #2e323a;
+        padding: 16px 18px 18px 18px;
+      }
+    }
+
+    /* Metallic Bezel around Top & Screen */
+    .bezel-frame {
+      background: linear-gradient(180deg, #3c4048 0%, #22252b 100%);
+      padding: 3px;
+      border-radius: 12px;
+      box-shadow: inset 0 1px 2px rgba(255,255,255,0.2), 0 4px 10px rgba(0,0,0,0.5);
+    }
+
+    .lcd-bezel-inner {
+      background: #141619;
+      padding: 6px;
+      border-radius: 10px;
+    }
+
+    /* ClassWiz LCD Screen */
+    .lcd-screen {
+      background: linear-gradient(180deg, #c7d4ca 0%, #d4dfd6 50%, #c9d6cc 100%);
+      color: var(--lcd-text);
+      border-radius: 6px;
+      box-shadow: 
+        inset 0 3px 8px rgba(0, 0, 0, 0.28),
+        inset 0 0 2px rgba(0, 0, 0, 0.4);
+      font-family: 'JetBrains Mono', monospace;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Subtle LCD pixel grid */
+    .lcd-screen::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(0,0,0,0.04) 0.5px, transparent 0.5px);
+      background-size: 2px 2px;
+      pointer-events: none;
+    }
+
+    /* Solar Panel */
+    .solar-panel {
+      background: linear-gradient(180deg, #2a1f1d 0%, #3d2c28 50%, #241a18 100%);
+      border: 1px solid #4a4e57;
+      border-radius: 4px;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.8);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      overflow: hidden;
+    }
+    .solar-cell {
+      border-right: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .solar-cell:last-child {
+      border-right: none;
+    }
+
+    /* Blinking Cursor */
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    .lcd-cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1.15em;
+      background-color: #141c17;
+      vertical-align: text-bottom;
+      animation: blink 1s step-end infinite;
+      margin: 0 0.5px;
+    }
+
+    /* LCD Status Badges */
+    .status-badge {
+      font-size: 9px;
+      font-weight: 700;
+      padding: 0 3px;
+      border-radius: 2px;
+      line-height: 13px;
+      transition: opacity 0.15s;
+    }
+    .status-active {
+      background: #141c17;
+      color: #d4dfd6;
+      opacity: 1;
+    }
+    .status-inactive {
+      opacity: 0.16;
+    }
+
+    /* Tactile 3D Keys */
+    .key-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      position: relative;
+    }
+
+    .shift-label {
+      font-size: 8.5px;
+      font-weight: 700;
+      color: var(--gold-shift);
+      line-height: 1;
+      margin-bottom: 2px;
+      letter-spacing: -0.2px;
+      white-space: nowrap;
+      height: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-casio {
+      width: 100%;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      position: relative;
+      transition: transform 0.06s ease, box-shadow 0.06s ease, filter 0.1s ease;
+      outline: none;
+      touch-action: manipulation;
+    }
+
+    .btn-casio:active, .btn-casio.pressed {
+      transform: translateY(2px);
+      filter: brightness(0.92);
+    }
+
+    /* Scientific Dark Keys */
+    .btn-sci {
+      height: 30px;
+      border-radius: 6px;
+      background: linear-gradient(180deg, #353942 0%, #23262d 100%);
+      color: #f1f5f9;
+      font-size: 11.5px;
+      box-shadow: 
+        0 3px 0 #0f1115,
+        0 4px 5px rgba(0,0,0,0.45),
+        inset 0 1px 0 rgba(255,255,255,0.14);
+    }
+    .btn-sci:active, .btn-sci.pressed {
+      box-shadow: 0 1px 0 #0f1115, inset 0 1px 2px rgba(0,0,0,0.5);
+    }
+
+    /* Top Pill Keys (SHIFT, ALPHA, SETUP, ON) */
+    .btn-top {
+      height: 26px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #3a3f49 0%, #262a31 100%);
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      box-shadow: 
+        0 3px 0 #101216,
+        0 4px 5px rgba(0,0,0,0.45),
+        inset 0 1px 0 rgba(255,255,255,0.18);
+    }
+    .btn-top:active, .btn-top.pressed {
+      box-shadow: 0 1px 0 #101216;
+    }
+
+    /* Numpad Number Keys (White/Light Grey) */
+    .btn-num {
+      height: 40px;
+      border-radius: 8px;
+      background: linear-gradient(180deg, #f3f5f8 0%, #dce1e8 100%);
+      color: #111827;
+      font-size: 17px;
+      font-weight: 700;
+      box-shadow: 
+        0 3.5px 0 #8c95a3,
+        0 5px 6px rgba(0,0,0,0.45),
+        inset 0 1px 0 rgba(255,255,255,0.9);
+    }
+    .btn-num:active, .btn-num.pressed {
+      box-shadow: 0 1px 0 #8c95a3, inset 0 1px 3px rgba(0,0,0,0.2);
+    }
+
+    /* Operator Keys (Dark Grey) */
+    .btn-op {
+      height: 40px;
+      border-radius: 8px;
+      background: linear-gradient(180deg, #434854 0%, #2c3038 100%);
+      color: #ffffff;
+      font-size: 18px;
+      font-weight: 600;
+      box-shadow: 
+        0 3.5px 0 #121418,
+        0 5px 6px rgba(0,0,0,0.45),
+        inset 0 1px 0 rgba(255,255,255,0.16);
+    }
+    .btn-op:active, .btn-op.pressed {
+      box-shadow: 0 1px 0 #121418;
+    }
+
+    /* Signature Casio Orange/Blue DEL & AC Keys */
+    .btn-accent {
+      height: 40px;
+      border-radius: 8px;
+      background: linear-gradient(180deg, #2b7de9 0%, #1a5bb8 100%);
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 700;
+      box-shadow: 
+        0 3.5px 0 #0e346b,
+        0 5px 6px rgba(0,0,0,0.45),
+        inset 0 1px 0 rgba(255,255,255,0.28);
+    }
+    .btn-accent:active, .btn-accent.pressed {
+      box-shadow: 0 1px 0 #0e346b;
+    }
+
+    /* Equals Key */
+    .btn-eq {
+      height: 40px;
+      border-radius: 8px;
+      background: linear-gradient(180deg, #e5e9f0 0%, #cbd3df 100%);
+      color: #0f172a;
+      font-size: 19px;
+      font-weight: 800;
+      box-shadow: 
+        0 3.5px 0 #7f8998,
+        0 5px 6px rgba(0,0,0,0.45),
+        inset 0 1px 0 rgba(255,255,255,0.9);
+    }
+    .btn-eq:active, .btn-eq.pressed {
+      box-shadow: 0 1px 0 #7f8998;
+    }
+
+    /* Circular 4-Way D-Pad */
+    .dpad-outer {
+      width: 82px;
+      height: 68px;
+      border-radius: 34px;
+      background: linear-gradient(180deg, #4b505c 0%, #272a32 100%);
+      box-shadow: 
+        0 4px 0 #111317,
+        0 6px 10px rgba(0,0,0,0.55),
+        inset 0 1px 1px rgba(255,255,255,0.22);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .dpad-center {
+      width: 24px;
+      height: 20px;
+      border-radius: 10px;
+      background: #1d2026;
+      box-shadow: inset 0 1px 3px rgba(0,0,0,0.8);
+      pointer-events: none;
+    }
+    .dpad-btn {
+      position: absolute;
+      background: transparent;
+      border: none;
+      color: #cbd5e1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      padding: 0;
+      transition: color 0.1s, transform 0.08s;
+    }
+    .dpad-btn:active {
+      color: #ffffff;
+      transform: scale(0.88);
+    }
+    .dpad-up    { top: 2px; left: 20px; right: 20px; height: 22px; }
+    .dpad-down  { bottom: 2px; left: 20px; right: 20px; height: 22px; }
+    .dpad-left  { left: 2px; top: 14px; bottom: 14px; width: 24px; }
+    .dpad-right { right: 2px; top: 14px; bottom: 14px; width: 24px; }
+
+    /* Compact adjustments for smaller mobile screens */
+    @media (max-height: 700px) {
+      .btn-num, .btn-op, .btn-accent, .btn-eq { height: 35px; font-size: 15px; }
+      .btn-sci { height: 26px; font-size: 10.5px; }
+      .dpad-outer { width: 74px; height: 60px; }
+      .shift-label { font-size: 8px; height: 9px; }
+    }
+
+    /* Hide scrollbars in LCD expression */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body>
+
+  <!-- Main Calculator Shell -->
+  <div class="calc-shell" id="calculator">
+
+    <!-- Top Branding & Solar Panel -->
+    <div class="flex items-center justify-between mb-2 px-1 shrink-0">
+      <div class="flex flex-col">
+        <span class="text-white font-extrabold tracking-widest text-base leading-none">CASIO</span>
+        <span class="text-[10px] text-slate-300 font-semibold italic mt-0.5 tracking-tight">fx-580VN X</span>
+      </div>
+      
+      <!-- Realistic Solar Panel -->
+      <div class="solar-panel w-24 h-7 mx-2">
+        <div class="solar-cell"></div>
+        <div class="solar-cell"></div>
+        <div class="solar-cell"></div>
+        <div class="solar-cell"></div>
+      </div>
+
+      <div class="text-right">
+        <span class="text-[10px] font-bold tracking-wider text-slate-300 block leading-none">CLASSWIZ</span>
+        <span class="text-[7.5px] text-slate-400 tracking-wide">NATURAL-V.P.A.M.</span>
+      </div>
+    </div>
+
+    <!-- LCD Screen with Metallic Bezel -->
+    <div class="bezel-frame mb-2.5 shrink-0">
+      <div class="lcd-bezel-inner">
+        <div class="lcd-screen h-28 sm:h-32 px-2.5 py-1.5 flex flex-col justify-between">
+          
+          <!-- LCD Top Status Bar -->
+          <div class="flex items-center justify-between border-b border-black/10 pb-1 z-10">
+            <div class="flex items-center gap-1.5">
+              <span id="ind-shift" class="status-badge status-inactive">S</span>
+              <span id="ind-alpha" class="status-badge status-inactive">A</span>
+              <span id="ind-mem" class="status-badge status-inactive">M</span>
+              <span id="ind-hyp" class="status-badge status-inactive">hyp</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span id="ind-angle" class="status-badge status-active">D</span>
+              <span class="text-[9px] font-bold opacity-80">Math</span>
+              <button id="btn-sound-quick" title="Bật/Tắt âm thanh" class="ml-1 opacity-70 hover:opacity-100 focus:outline-none">
+                <svg id="icon-sound-on" class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15.536 8.464a5 5 0 010 7.072M18.364 5.636a9 9 0 010 12.728M11 5L6 9H2v6h4l5 4V5z"/></svg>
+                <svg id="icon-sound-off" class="w-3 h-3 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Main Expression Input Line -->
+          <div id="lcd-expr" class="text-[17px] sm:text-[18px] font-medium tracking-tight whitespace-nowrap overflow-x-auto no-scrollbar py-1 z-10 leading-snug">
+            <span class="lcd-cursor"></span>
+          </div>
+
+          <!-- Right-Aligned Result Line -->
+          <div id="lcd-result" class="text-right text-[22px] sm:text-[24px] font-bold tracking-tight whitespace-nowrap overflow-x-auto no-scrollbar z-10 leading-none pb-0.5">
+            0
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top Control Section: SHIFT, ALPHA, 4-Way D-Pad, SETUP, ON -->
+    <div class="grid grid-cols-5 items-center gap-1.5 mb-2 shrink-0">
+      <!-- Left Column: SHIFT & ALPHA -->
+      <div class="col-span-2 grid grid-cols-2 gap-1.5">
+        <div class="key-wrap">
+          <span class="shift-label text-[#d4a843]">SHIFT</span>
+          <button class="btn-casio btn-top text-[#e6bc5c]" data-action="shift">SHIFT</button>
+        </div>
+        <div class="key-wrap">
+          <span class="shift-label text-[#e05a7a]">ALPHA</span>
+          <button class="btn-casio btn-top text-[#f0718f]" data-action="alpha">ALPHA</button>
+        </div>
+      </div>
+
+      <!-- Center: Circular 4-Way D-Pad -->
+      <div class="col-span-1 flex justify-center">
+        <div class="dpad-outer">
+          <button class="dpad-btn dpad-up" data-action="up" aria-label="Lịch sử trước">▲</button>
+          <button class="dpad-btn dpad-down" data-action="down" aria-label="Lịch sử sau">▼</button>
+          <button class="dpad-btn dpad-left" data-action="left" aria-label="Con trỏ trái">◀</button>
+          <button class="dpad-btn dpad-right" data-action="right" aria-label="Con trỏ phải">▶</button>
+          <div class="dpad-center"></div>
+        </div>
+      </div>
+
+      <!-- Right Column: SETUP & ON -->
+      <div class="col-span-2 grid grid-cols-2 gap-1.5">
+        <div class="key-wrap">
+          <span class="shift-label">CÀI ĐẶT</span>
+          <button class="btn-casio btn-top text-slate-200" data-action="setup">SETUP</button>
+        </div>
+        <div class="key-wrap">
+          <span class="shift-label">RESET</span>
+          <button class="btn-casio btn-top text-slate-200" data-action="on">ON</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scientific Function Keys (3 Rows x 6 Columns) -->
+    <div class="grid grid-cols-6 gap-x-1.5 gap-y-1 mb-2.5 shrink-0">
+      <!-- Row 1 -->
+      <div class="key-wrap">
+        <span class="shift-label">x!</span>
+        <button class="btn-casio btn-sci" data-key="⁻¹" data-shift="!">x⁻¹</button>
+      </div>
+      <div class="key-wrap">
+        <span class="shift-label">∛</span>
+        <button class="btn-casio btn-sci" data-key="√(" data-shift="∛(">√□</button>
+      </div>
+      <div class="key-wrap">
+        <span class="shift-label">x³</span>
+        <button class="btn-casio btn-sci" data-key="²" data-shift="³">x²</button>
+      </div>
+      <div class="key-wrap">
+        <span class="shift-label">ⁿ√</span>
+        <button class="btn-casio btn-sci" data-key="^" data-shift="ⁿ√">x^□</button>
+      </div>
+      <div class="key-wrap">
+        <span class="shift-label">10ˣ</span>
+        <button class="btn-casio btn-sci" data-key="log(" data-shift="10^(">log</button>
+      </div>
+      <div class="key-wrap">
+        <span class="shift-label">eˣ</span>
+        <button class="btn-casio btn-sci" data-key="ln(" data-shift="e^(">ln</button>
+      </div>
+
+      <!-- Row 2 -->
+      <div class="key-wrap">
+        <span class="shift-label">Abs</span>
+        <button class="btn-casio btn-sci" data-key="-" data-shift="Abs(">(-)</button>
+      </div>
+      <div class="key-wrap">
+        <span class="shift-label">nPr</span>
+        <button class="btn-casio btn-sci" data-key="%" data-shift="P">%</button>
+      </div>
+      <div class="key-wrap">
+        <span class="shift-label">nCr</span>
+        <button class="btn-casio btn-sci" data-action="hyp" data-shift="C">hyp</button>
+      </div>
+      <div class="key-wrap">
+        <span class="shift-label">sin⁻¹</span>
+        <button class="btn-casio btn-sci" data-trig="sin">sin</button>
+      </div>
+      <div class="key-wrap">
+        <span class="shift-label">cos⁻¹</span>
+        <button class="btn-casio btn-sci" data-trig="cos">cos</button>
+      </div>
+      <div class="key-wrap">
+        <span class="shift-label">tan⁻¹</span>
+        <button class="btn-casio btn-sci" data-trig="tan">tan</button>
+      </div>
+
+      <!-- Row 3 -->
+      <div class="key-wrap">
+        <span class="shift-label">M-</span>
+        <button class="btn-casio btn-sci" data-action="rcl" data-shift-action="m-minus">RCL</button>
+      </div>
+      <div class="key-wrap">
+        <span class="shift-label">π</span>
+        <button class="btn-casio btn-sci" data-action="eng" data-shift="π">ENG</button>
+      </div>
+      <div class="key-wrap">
+        <span class="shift-label"></span>
+        <button class="btn-casio btn-sci" data-key="(">(</button>
+      </div>
+      <div class="key-wrap">
+        <span class="shift-label">e</span>
+        <button class="btn-casio btn-sci" data-key=")" data-shift="e">)</button>
+      </div>
+      <div class="key-wrap">
+        <span class="shift-label">Ran#</span>
+        <button class="btn-casio btn-sci" data-action="sd" data-shift-action="ran">S⇔D</button>
+      </div>
+      <div class="key-wrap">
+        <span class="shift-label">MR</span>
+        <button class="btn-casio btn-sci" data-action="m-plus" data-shift-action="mr">M+</button>
+      </div>
+    </div>
+
+    <!-- Main Numpad (4 Rows x 5 Columns) -->
+    <div class="grid grid-cols-5 gap-2 mt-auto pb-1">
+      <!-- Row 1 -->
+      <button class="btn-casio btn-num" data-key="7">7</button>
+      <button class="btn-casio btn-num" data-key="8">8</button>
+      <button class="btn-casio btn-num" data-key="9">9</button>
+      <button class="btn-casio btn-accent" data-action="del">DEL</button>
+      <button class="btn-casio btn-accent" data-action="ac">AC</button>
+
+      <!-- Row 2 -->
+      <button class="btn-casio btn-num" data-key="4">4</button>
+      <button class="btn-casio btn-num" data-key="5">5</button>
+      <button class="btn-casio btn-num" data-key="6">6</button>
+      <button class="btn-casio btn-op" data-key="×">×</button>
+      <button class="btn-casio btn-op" data-key="÷">÷</button>
+
+      <!-- Row 3 -->
+      <button class="btn-casio btn-num" data-key="1">1</button>
+      <button class="btn-casio btn-num" data-key="2">2</button>
+      <button class="btn-casio btn-num" data-key="3">3</button>
+      <button class="btn-casio btn-op" data-key="+">+</button>
+      <button class="btn-casio btn-op" data-key="-">−</button>
+
+      <!-- Row 4 -->
+      <button class="btn-casio btn-num" data-key="0">0</button>
+      <button class="btn-casio btn-num" data-key=".">.</button>
+      <button class="btn-casio btn-num text-[13px]" data-key="×10^">×10ˣ</button>
+      <button class="btn-casio btn-num text-[14px]" data-key="Ans">Ans</button>
+      <button class="btn-casio btn-eq" data-action="eval">=</button>
+    </div>
+
+  </div>
+
+  <!-- Vietnamese Settings & History Modal -->
+  <div id="setup-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+    <div class="bg-[#1e2128] border border-slate-700 rounded-2xl w-full max-w-sm text-slate-100 shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-slate-700/80 bg-[#17191f]">
+        <h2 class="font-bold text-sm tracking-wide flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+          Cài đặt & Lịch sử (SETUP)
+        </h2>
+        <button id="close-modal" class="text-slate-400 hover:text-white p-1 rounded-lg">✕</button>
+      </div>
+
+      <div class="p-4 space-y-4 max-h-[75dvh] overflow-y-auto">
+        <!-- Angle Unit -->
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-xs font-semibold text-slate-200">Đơn vị góc</div>
+            <div class="text-[11px] text-slate-400">Áp dụng cho sin, cos, tan</div>
+          </div>
+          <div class="flex bg-[#121418] p-1 rounded-lg border border-slate-700">
+            <button id="mode-deg" class="px-3 py-1 text-xs font-bold rounded-md bg-blue-600 text-white transition">DEG</button>
+            <button id="mode-rad" class="px-3 py-1 text-xs font-bold rounded-md text-slate-400 hover:text-white transition">RAD</button>
+          </div>
+        </div>
+
+        <!-- Sound Toggle -->
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-xs font-semibold text-slate-200">Âm thanh bấm phím</div>
+            <div class="text-[11px] text-slate-400">Tiếng click nhẹ khi chạm</div>
+          </div>
+          <button id="toggle-sound" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-emerald-600 text-white transition">Đang Bật</button>
+        </div>
+
+        <!-- Memory Status -->
+        <div class="flex items-center justify-between bg-[#14161b] p-2.5 rounded-xl border border-slate-700/60">
+          <div>
+            <div class="text-[11px] text-slate-400">Bộ nhớ hiện tại (M)</div>
+            <div id="modal-mem-val" class="text-sm font-mono font-bold text-amber-400">0</div>
+          </div>
+          <button id="btn-mc" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-700 hover:bg-red-600/80 text-white transition">Xóa M (MC)</button>
+        </div>
+
+        <!-- Calculation History -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold text-slate-300">Lịch sử tính toán</span>
+            <button id="btn-clear-hist" class="text-[11px] text-red-400 hover:text-red-300 font-medium">Xóa lịch sử</button>
+          </div>
+          <div id="history-list" class="space-y-1.5 max-h-40 overflow-y-auto pr-1">
+            <div class="text-xs text-slate-500 text-center py-4">Chưa có phép tính nào.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * CASIO fx-580VN X CLASSWIZ — Core Engine & UI Controller
+     */
+    (function () {
+      // ==========================================
+      // 1. STATE MANAGEMENT
+      // ==========================================
+      const state = {
+        tokens: [],          // Array of string tokens, e.g. ['2', 'sin(', '3', '0', ')']
+        cursor: 0,           // Index in tokens array
+        ans: 0,              // Last numeric result
+        memory: 0,           // Memory register M
+        angleMode: 'DEG',    // 'DEG' or 'RAD'
+        shift: false,
+        alpha: false,
+        hyp: false,
+        soundEnabled: true,
+        lastResultNum: 0,    // Numeric value currently shown on result line
+        isFractionView: false,
+        justEvaluated: false,
+        errorState: null,    // null | 'Syntax ERROR' | 'Math ERROR'
+        history: [],         // Array of { tokens: [...], result: number }
+        historyIdx: -1       // -1 means currently editing new expression
+      };
+
+      // ==========================================
+      // 2. WEB AUDIO API CLICK SOUND
+      // ==========================================
+      let audioCtx = null;
+      function playClick() {
+        if (!state.soundEnabled) return;
+        try {
+          if (!audioCtx) {
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            audioCtx = new AudioContext();
+          }
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(850, audioCtx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(180, audioCtx.currentTime + 0.025);
+          gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.025);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.028);
+        } catch (e) {
+          // Ignore audio errors on restricted devices
+        }
+      }
+
+      // ==========================================
+      // 3. MATH HELPERS & FRACTION CONVERTER
+      // ==========================================
+      function factorial(n) {
+        if (!Number.isInteger(n) || n < 0 || n > 170) throw new Error('Math ERROR');
+        let res = 1;
+        for (let i = 2; i <= n; i++) res *= i;
+        return res;
+      }
+
+      function nPr(n, r) {
+        if (!Number.isInteger(n) || !Number.isInteger(r) || n < 0 || r < 0 || r > n) {
+          throw new Error('Math ERROR');
+        }
+        return factorial(n) / factorial(n - r);
+      }
+
+      function nCr(n, r) {
+        if (!Number.isInteger(n) || !Number.isInteger(r) || n < 0 || r < 0 || r > n) {
+          throw new Error('Math ERROR');
+        }
+        return factorial(n) / (factorial(r) * factorial(n - r));
+      }
+
+      function toFraction(num) {
+        if (!isFinite(num) || Number.isInteger(num)) return null;
+        const sign = num < 0 ? '-' : '';
+        const x = Math.abs(num);
+        const tol = 1e-9;
+        let h1 = 1, h2 = 0, k1 = 0, k2 = 1;
+        let b = x;
+        for (let i = 0; i < 20; i++) {
+          let a = Math.floor(b);
+          let aux = h1; h1 = a * h1 + h2; h2 = aux;
+          aux = k1; k1 = a * k1 + k2; k2 = aux;
+          if (k1 > 10000) break;
+          if (Math.abs(x - h1 / k1) < tol * x) {
+            if (k1 === 1) return null;
+            return `${sign}${h1}/${k1}`;
+          }
+          if (b - a === 0) break;
+          b = 1 / (b - a);
+        }
+        return null;
+      }
+
+      function formatDecimal(num) {
+        if (!isFinite(num) || isNaN(num)) return 'Math ERROR';
+        if (Math.abs(num) < 1e-13) return '0';
+        // Clean floating point artifacts like 0.30000000000000004
+        const rounded = parseFloat(num.toPrecision(12));
+        if (Math.abs(rounded) >= 1e10 || (Math.abs(rounded) > 0 && Math.abs(rounded) < 1e-6)) {
+          return rounded.toExponential(6).replace('e+', '×10^').replace('e', '×10^');
+        }
+        return String(rounded);
+      }
+
+      // ==========================================
+      // 4. RECURSIVE-DESCENT EXPRESSION PARSER
+      // ==========================================
+      function evaluateTokens(rawTokens) {
+        if (!rawTokens || rawTokens.length === 0) return 0;
+
+        // Step 1: Merge consecutive digits/dots into number tokens & normalize
+        const lex = [];
+        let i = 0;
+        while (i < rawTokens.length) {
+          const t = rawTokens[i];
+          if (/^[0-9.]$/.test(t)) {
+            let numStr = '';
+            let dotCount = 0;
+            while (i < rawTokens.length && /^[0-9.]$/.test(rawTokens[i])) {
+              if (rawTokens[i] === '.') dotCount++;
+              numStr += rawTokens[i];
+              i++;
+            }
+            if (dotCount > 1 || numStr === '.') throw new Error('Syntax ERROR');
+            lex.push({ type: 'NUM', val: parseFloat(numStr) });
+          } else if (t === '×10^') {
+            lex.push({ type: 'OP', val: '×' });
+            lex.push({ type: 'NUM', val: 10 });
+            lex.push({ type: 'OP', val: '^' });
+            i++;
+          } else if (t === '10^(') {
+            lex.push({ type: 'FUNC', val: '10^' });
+            i++;
+          } else if (t === 'e^(') {
+            lex.push({ type: 'FUNC', val: 'e^' });
+            i++;
+          } else if (t.endsWith('(') && t.length > 1) {
+            lex.push({ type: 'FUNC', val: t.slice(0, -1) });
+            i++;
+          } else if (t === '(' || t === ')') {
+            lex.push({ type: 'PAREN', val: t });
+            i++;
+          } else if (t === 'π' || t === 'e' || t === 'Ans') {
+            lex.push({ type: 'CONST', val: t });
+            i++;
+          } else if (['!', '%', '²', '³', '⁻¹'].includes(t)) {
+            lex.push({ type: 'POST', val: t });
+            i++;
+          } else if (['+', '-', '×', '÷', '^', 'ⁿ√', 'P', 'C'].includes(t)) {
+            lex.push({ type: 'OP', val: t });
+            i++;
+          } else {
+            throw new Error('Syntax ERROR');
+          }
+        }
+
+        // Step 2: Insert implicit multiplication (e.g., 2π, 3(4+5), 2sin(30), (2)(3))
+        const stream = [];
+        for (let j = 0; j < lex.length; j++) {
+          const curr = lex[j];
+          if (j > 0) {
+            const prev = lex[j - 1];
+            const prevEndsVal = prev.type === 'NUM' || prev.type === 'CONST' || prev.type === 'POST' || (prev.type === 'PAREN' && prev.val === ')');
+            const currStartsVal = curr.type === 'CONST' || curr.type === 'FUNC' || (curr.type === 'PAREN' && curr.val === '(') || (curr.type === 'NUM' && (prev.type === 'CONST' || prev.type === 'POST' || (prev.type === 'PAREN' && prev.val === ')')));
+            if (prevEndsVal && currStartsVal) {
+              stream.push({ type: 'OP', val: '×' });
+            }
+          }
+          stream.push(curr);
+        }
+
+        // Step 3: Recursive Descent Parser
+        let pos = 0;
+        const peek = () => stream[pos];
+        const consume = () => stream[pos++];
+
+        function parseAddSub() {
+          let left = parseMulDiv();
+          while (peek() && peek().type === 'OP' && (peek().val === '+' || peek().val === '-')) {
+            const op = consume().val;
+            const right = parseMulDiv();
+            left = op === '+' ? left + right : left - right;
+          }
+          return left;
+        }
+
+        function parseMulDiv() {
+          let left = parseCombinatorics();
+          while (peek() && peek().type === 'OP' && (peek().val === '×' || peek().val === '÷')) {
+            const op = consume().val;
+            const right = parseCombinatorics();
+            if (op === '÷') {
+              if (right === 0) throw new Error('Math ERROR');
+              left = left / right;
+            } else {
+              left = left * right;
+            }
+          }
+          return left;
+        }
+
+        function parseCombinatorics() {
+          let left = parseUnary();
+          while (peek() && peek().type === 'OP' && (peek().val === 'P' || peek().val === 'C')) {
+            const op = consume().val;
+            const right = parseUnary();
+            left = op === 'P' ? nPr(left, right) : nCr(left, right);
+          }
+          return left;
+        }
+
+        function parseUnary() {
+          if (peek() && peek().type === 'OP' && (peek().val === '+' || peek().val === '-')) {
+            const op = consume().val;
+            const val = parseUnary();
+            return op === '-' ? -val : val;
+          }
+          return parsePower();
+        }
+
+        function parsePower() {
+          let left = parsePostfix();
+          if (peek() && peek().type === 'OP' && (peek().val === '^' || peek().val === 'ⁿ√')) {
+            const op = consume().val;
+            const right = parseUnary();
+            if (op === '^') {
+              left = Math.pow(left, right);
+            } else {
+              // n-th root: left is n, right is radicand
+              if (left === 0) throw new Error('Math ERROR');
+              if (right < 0 && Math.abs(left % 2) === 1) {
+                left = -Math.pow(-right, 1 / left);
+              } else {
+                left = Math.pow(right, 1 / left);
+              }
+            }
+          }
+          return left;
+        }
+
+        function parsePostfix() {
+          let val = parsePrimary();
+          while (peek() && peek().type === 'POST') {
+            const op = consume().val;
+            if (op === '!') val = factorial(val);
+            else if (op === '%') val = val / 100;
+            else if (op === '²') val = val * val;
+            else if (op === '³') val = val * val * val;
+            else if (op === '⁻¹') {
+              if (val === 0) throw new Error('Math ERROR');
+              val = 1 / val;
+            }
+          }
+          return val;
+        }
+
+        function applyFunction(name, arg) {
+          const toRad = (x) => state.angleMode === 'DEG' ? (x * Math.PI) / 180 : x;
+          const fromRad = (x) => state.angleMode === 'DEG' ? (x * 180) / Math.PI : x;
+
+          switch (name) {
+            case '√':
+              if (arg < 0) throw new Error('Math ERROR');
+              return Math.sqrt(arg);
+            case '∛':
+              return Math.cbrt(arg);
+            case 'log':
+              if (arg <= 0) throw new Error('Math ERROR');
+              return Math.log10(arg);
+            case 'ln':
+              if (arg <= 0) throw new Error('Math ERROR');
+              return Math.log(arg);
+            case '10^':
+              return Math.pow(10, arg);
+            case 'e^':
+              return Math.exp(arg);
+            case 'Abs':
+              return Math.abs(arg);
+            case 'sin':
+              return Math.sin(toRad(arg));
+            case 'cos':
+              return Math.cos(toRad(arg));
+            case 'tan': {
+              const rad = toRad(arg);
+              if (Math.abs(Math.cos(rad)) < 1e-12) throw new Error('Math ERROR');
+              return Math.tan(rad);
+            }
+            case 'sin⁻¹':
+              if (arg < -1 || arg > 1) throw new Error('Math ERROR');
+              return fromRad(Math.asin(arg));
+            case 'cos⁻¹':
+              if (arg < -1 || arg > 1) throw new Error('Math ERROR');
+              return fromRad(Math.acos(arg));
+            case 'tan⁻¹':
+              return fromRad(Math.atan(arg));
+            case 'sinh':
+              return Math.sinh(arg);
+            case 'cosh':
+              return Math.cosh(arg);
+            case 'tanh':
+              return Math.tanh(arg);
+            default:
+              throw new Error('Syntax ERROR');
+          }
+        }
+
+        function parsePrimary() {
+          const tok = peek();
+          if (!tok) throw new Error('Syntax ERROR');
+
+          if (tok.type === 'NUM') {
+            consume();
+            return tok.val;
+          }
+          if (tok.type === 'CONST') {
+            consume();
+            if (tok.val === 'π') return Math.PI;
+            if (tok.val === 'e') return Math.E;
+            if (tok.val === 'Ans') return state.ans;
+          }
+          if (tok.type === 'PAREN' && tok.val === '(') {
+            consume();
+            const val = parseAddSub();
+            // Auto-close missing trailing parenthesis like real Casio
+            if (peek() && peek().type === 'PAREN' && peek().val === ')') {
+              consume();
+            }
+            return val;
+          }
+          if (tok.type === 'FUNC') {
+            const fnName = consume().val;
+            const arg = parseAddSub();
+            if (peek() && peek().type === 'PAREN' && peek().val === ')') {
+              consume();
+            }
+            return applyFunction(fnName, arg);
+          }
+
+          throw new Error('Syntax ERROR');
+        }
+
+        const result = parseAddSub();
+        if (pos < stream.length) throw new Error('Syntax ERROR');
+        if (!isFinite(result) || isNaN(result)) throw new Error('Math ERROR');
+        return result;
+      }
+
+      // ==========================================
+      // 5. UI RENDERING
+      // ==========================================
+      const elExpr = document.getElementById('lcd-expr');
+      const elResult = document.getElementById('lcd-result');
+      const indShift = document.getElementById('ind-shift');
+      const indAlpha = document.getElementById('ind-alpha');
+      const indMem = document.getElementById('ind-mem');
+      const indHyp = document.getElementById('ind-hyp');
+      const indAngle = document.getElementById('ind-angle');
+
+      function updateIndicators() {
+        indShift.className = `status-badge ${state.shift ? 'status-active' : 'status-inactive'}`;
+        indAlpha.className = `status-badge ${state.alpha ? 'status-active' : 'status-inactive'}`;
+        indMem.className = `status-badge ${state.memory !== 0 ? 'status-active' : 'status-inactive'}`;
+        indHyp.className = `status-badge ${state.hyp ? 'status-active' : 'status-inactive'}`;
+        indAngle.textContent = state.angleMode === 'DEG' ? 'D' : 'R';
+      }
+
+      function renderScreen() {
+        updateIndicators();
+
+        if (state.errorState) {
+          elExpr.innerHTML = `<span class="opacity-70 text-sm">${state.tokens.join('')}</span>`;
+          elResult.textContent = state.errorState;
+          return;
+        }
+
+        // Render expression with blinking cursor
+        const before = state.tokens.slice(0, state.cursor).join('');
+        const after = state.tokens.slice(state.cursor).join('');
+        const escapeHtml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        elExpr.innerHTML = `${escapeHtml(before)}<span class="lcd-cursor"></span>${escapeHtml(after)}`;
+
+        // Keep cursor in view
+        const cursorEl = elExpr.querySelector('.lcd-cursor');
+        if (cursorEl) {
+          cursorEl.scrollIntoView({ behavior: 'auto', block: 'nearest', inline: 'nearest' });
+        }
+
+        // Render result
+        if (state.isFractionView) {
+          const frac = toFraction(state.lastResultNum);
+          elResult.textContent = frac || formatDecimal(state.lastResultNum);
+        } else {
+          elResult.textContent = formatDecimal(state.lastResultNum);
+        }
+      }
+
+      // ==========================================
+      // 6. INPUT & ACTION HANDLERS
+      // ==========================================
+      function clearModifiers() {
+        state.shift = false;
+        state.alpha = false;
+        state.hyp = false;
+      }
+
+      function insertToken(token) {
+        if (state.errorState) {
+          state.errorState = null;
+          state.tokens = [];
+          state.cursor = 0;
+        }
+
+        if (state.justEvaluated) {
+          // If user presses an operator right after '=', continue with Ans
+          const isContinuationOp = ['+', '-', '×', '÷', '^', '²', '³', '⁻¹', '!', '%', 'P', 'C', 'ⁿ√'].includes(token);
+          if (isContinuationOp) {
+            state.tokens = ['Ans', token];
+            state.cursor = 2;
+          } else {
+            state.tokens = [token];
+            state.cursor = 1;
+          }
+          state.justEvaluated = false;
+        } else {
+          state.tokens.splice(state.cursor, 0, token);
+          state.cursor++;
+        }
+
+        state.historyIdx = -1;
+        clearModifiers();
+        renderScreen();
+      }
+
+      function handleEvaluate() {
+        if (state.tokens.length === 0) return;
+        try {
+          const val = evaluateTokens(state.tokens);
+          state.ans = val;
+          state.lastResultNum = val;
+          state.errorState = null;
+          state.justEvaluated = true;
+
+          // Prefer exact fraction display if clean fraction exists
+          state.isFractionView = Boolean(toFraction(val));
+
+          // Save to history (avoid duplicate consecutive entries)
+          const exprStr = state.tokens.join('');
+          if (state.history.length === 0 || state.history[state.history.length - 1].tokens.join('') !== exprStr) {
+            state.history.push({ tokens: [...state.tokens], result: val });
+            if (state.history.length > 30) state.history.shift();
+          }
+          state.historyIdx = state.history.length;
+        } catch (err) {
+          state.errorState = err.message === 'Math ERROR' ? 'Math ERROR' : 'Syntax ERROR';
+          state.justEvaluated = false;
+        }
+        clearModifiers();
+        renderScreen();
+      }
+
+      function handleAction(action) {
+        switch (action) {
+          case 'shift':
+            state.shift = !state.shift;
+            state.alpha = false;
+            renderScreen();
+            return;
+          case 'alpha':
+            state.alpha = !state.alpha;
+            state.shift = false;
+            renderScreen();
+            return;
+          case 'hyp':
+            if (state.shift) {
+              insertToken('C');
+              return;
+            }
+            state.hyp = !state.hyp;
+            renderScreen();
+            return;
+          case 'del':
+            if (state.errorState) {
+              state.errorState = null;
+              renderScreen();
+              return;
+            }
+            if (state.cursor > 0) {
+              state.tokens.splice(state.cursor - 1, 1);
+              state.cursor--;
+              state.justEvaluated = false;
+            }
+            clearModifiers();
+            renderScreen();
+            return;
+          case 'ac':
+          case 'on':
+            state.tokens = [];
+            state.cursor = 0;
+            state.errorState = null;
+            state.justEvaluated = false;
+            state.lastResultNum = 0;
+            state.isFractionView = false;
+            state.historyIdx = -1;
+            clearModifiers();
+            renderScreen();
+            return;
+          case 'left':
+            state.errorState = null;
+            state.justEvaluated = false;
+            if (state.cursor > 0) state.cursor--;
+            else state.cursor = state.tokens.length;
+            renderScreen();
+            return;
+          case 'right':
+            state.errorState = null;
+            state.justEvaluated = false;
+            if (state.cursor < state.tokens.length) state.cursor++;
+            else state.cursor = 0;
+            renderScreen();
+            return;
+          case 'up':
+            if (state.history.length === 0) return;
+            if (state.historyIdx === -1) state.historyIdx = state.history.length - 1;
+            else if (state.historyIdx > 0) state.historyIdx--;
+            loadHistoryItem(state.historyIdx);
+            return;
+          case 'down':
+            if (state.history.length === 0 || state.historyIdx === -1) return;
+            if (state.historyIdx < state.history.length - 1) {
+              state.historyIdx++;
+              loadHistoryItem(state.historyIdx);
+            }
+            return;
+          case 'eval':
+            handleEvaluate();
+            return;
+          case 'sd':
+            state.isFractionView = !state.isFractionView;
+            clearModifiers();
+            renderScreen();
+            return;
+          case 'ran':
+            insertToken(String(parseFloat(Math.random().toFixed(3))));
+            return;
+          case 'm-plus':
+            if (state.tokens.length > 0 && !state.justEvaluated) handleEvaluate();
+            if (!state.errorState) state.memory += state.lastResultNum;
+            clearModifiers();
+            renderScreen();
+            return;
+          case 'm-minus':
+            if (state.tokens.length > 0 && !state.justEvaluated) handleEvaluate();
+            if (!state.errorState) state.memory -= state.lastResultNum;
+            clearModifiers();
+            renderScreen();
+            return;
+          case 'mr':
+          case 'rcl':
+            insertToken(String(parseFloat(state.memory.toPrecision(12))));
+            return;
+          case 'eng':
+            // Toggle scientific notation format on current result
+            if (!state.errorState && state.lastResultNum !== 0) {
+              state.isFractionView = false;
+              const exp = Math.floor(Math.log10(Math.abs(state.lastResultNum)) / 3) * 3;
+              const mant = parseFloat((state.lastResultNum / Math.pow(10, exp)).toPrecision(10));
+              elResult.textContent = `${mant}×10^${exp}`;
+            }
+            clearModifiers();
+            updateIndicators();
+            return;
+          case 'setup':
+            openSetupModal();
+            return;
+        }
+      }
+
+      function loadHistoryItem(idx) {
+        const item = state.history[idx];
+        if (!item) return;
+        state.tokens = [...item.tokens];
+        state.cursor = state.tokens.length;
+        state.lastResultNum = item.result;
+        state.errorState = null;
+        state.justEvaluated = true;
+        state.isFractionView = Boolean(toFraction(item.result));
+        renderScreen();
+      }
+
+      // ==========================================
+      // 7. BUTTON CLICK & KEYBOARD LISTENERS
+      // ==========================================
+      document.querySelectorAll('.btn-casio, .dpad-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          playClick();
+
+          const trig = btn.dataset.trig;
+          if (trig) {
+            if (state.hyp) {
+              insertToken(`${trig}h(`);
+            } else if (state.shift) {
+              insertToken(`${trig}⁻¹(`);
+            } else {
+              insertToken(`${trig}(`);
+            }
+            return;
+          }
+
+          if (state.shift && btn.dataset.shiftAction) {
+            handleAction(btn.dataset.shiftAction);
+            return;
+          }
+
+          if (state.shift && btn.dataset.shift) {
+            insertToken(btn.dataset.shift);
+            return;
+          }
+
+          if (btn.dataset.action) {
+            handleAction(btn.dataset.action);
+            return;
+          }
+
+          if (btn.dataset.key) {
+            insertToken(btn.dataset.key);
+          }
+        });
+      });
+
+      // Desktop Keyboard Support
+      window.addEventListener('keydown', (e) => {
+        if (!document.getElementById('setup-modal').classList.contains('hidden')) {
+          if (e.key === 'Escape') closeSetupModal();
+          return;
+        }
+        const keyMap = {
+          '0': '0', '1': '1', '2': '2', '3': '3', '4': '4',
+          '5': '5', '6': '6', '7': '7', '8': '8', '9': '9',
+          '.': '.', '+': '+', '-': '-', '*': '×', '/': '÷',
+          '(': '(', ')': ')', '^': '^', '%': '%', '!': '!'
+        };
+        if (keyMap[e.key]) {
+          e.preventDefault();
+          playClick();
+          insertToken(keyMap[e.key]);
+        } else if (e.key === 'Enter' || e.key === '=') {
+          e.preventDefault();
+          playClick();
+          handleAction('eval');
+        } else if (e.key === 'Backspace') {
+          e.preventDefault();
+          playClick();
+          handleAction('del');
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          playClick();
+          handleAction('ac');
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          handleAction('left');
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          handleAction('right');
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          handleAction('up');
+        } else if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          handleAction('down');
+        }
+      });
+
+      // ==========================================
+      // 8. SETTINGS MODAL & SOUND TOGGLE
+      // ==========================================
+      const modal = document.getElementById('setup-modal');
+      const btnSoundQuick = document.getElementById('btn-sound-quick');
+      const iconSoundOn = document.getElementById('icon-sound-on');
+      const iconSoundOff = document.getElementById('icon-sound-off');
+      const btnModeDeg = document.getElementById('mode-deg');
+      const btnModeRad = document.getElementById('mode-rad');
+      const btnToggleSound = document.getElementById('toggle-sound');
+      const modalMemVal = document.getElementById('modal-mem-val');
+      const historyList = document.getElementById('history-list');
+
+      function syncSoundUI() {
+        iconSoundOn.classList.toggle('hidden', !state.soundEnabled);
+        iconSoundOff.classList.toggle('hidden', state.soundEnabled);
+        btnToggleSound.textContent = state.soundEnabled ? 'Đang Bật' : 'Đang Tắt';
+        btnToggleSound.className = `px-3 py-1.5 text-xs font-bold rounded-lg transition ${state.soundEnabled ? 'bg-emerald-600 text-white' : 'bg-slate-700 text-slate-300'}`;
+      }
+
+      function syncAngleUI() {
+        if (state.angleMode === 'DEG') {
+          btnModeDeg.className = 'px-3 py-1 text-xs font-bold rounded-md bg-blue-600 text-white transition';
+          btnModeRad.className = 'px-3 py-1 text-xs font-bold rounded-md text-slate-400 hover:text-white transition';
+        } else {
+          btnModeRad.className = 'px-3 py-1 text-xs font-bold rounded-md bg-blue-600 text-white transition';
+          btnModeDeg.className = 'px-3 py-1 text-xs font-bold rounded-md text-slate-400 hover:text-white transition';
+        }
+        updateIndicators();
+      }
+
+      function renderHistoryList() {
+        if (state.history.length === 0) {
+          historyList.innerHTML = '<div class="text-xs text-slate-500 text-center py-4">Chưa có phép tính nào.</div>';
+          return;
+        }
+        historyList.innerHTML = '';
+        [...state.history].reverse().forEach((item, revIdx) => {
+          const origIdx = state.history.length - 1 - revIdx;
+          const row = document.createElement('button');
+          row.className = 'w-full text-left bg-[#14161b] hover:bg-slate-800 border border-slate-700/60 rounded-xl px-3 py-2 transition';
+          row.innerHTML = `
+            <div class="text-[11px] font-mono text-slate-400 truncate">${item.tokens.join('')}</div>
+            <div class="text-sm font-mono font-bold text-slate-100 text-right">= ${formatDecimal(item.result)}</div>
+          `;
+          row.addEventListener('click', () => {
+            loadHistoryItem(origIdx);
+            closeSetupModal();
+          });
+          historyList.appendChild(row);
+        });
+      }
+
+      function openSetupModal() {
+        modalMemVal.textContent = formatDecimal(state.memory);
+        syncAngleUI();
+        syncSoundUI();
+        renderHistoryList();
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeSetupModal() {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      document.getElementById('close-modal').addEventListener('click', closeSetupModal);
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeSetupModal();
+      });
+
+      btnSoundQuick.addEventListener('click', (e) => {
+        e.stopPropagation();
+        state.soundEnabled = !state.soundEnabled;
+        syncSoundUI();
+        if (state.soundEnabled) playClick();
+      });
+
+      btnToggleSound.addEventListener('click', () => {
+        state.soundEnabled = !state.soundEnabled;
+        syncSoundUI();
+        if (state.soundEnabled) playClick();
+      });
+
+      btnModeDeg.addEventListener('click', () => {
+        state.angleMode = 'DEG';
+        syncAngleUI();
+      });
+
+      btnModeRad.addEventListener('click', () => {
+        state.angleMode = 'RAD';
+        syncAngleUI();
+      });
+
+      document.getElementById('btn-mc').addEventListener('click', () => {
+        state.memory = 0;
+        modalMemVal.textContent = '0';
+        updateIndicators();
+      });
+
+      document.getElementById('btn-clear-hist').addEventListener('click', () => {
+        state.history = [];
+        state.historyIdx = -1;
+        renderHistoryList();
+      });
+
+      // Initial render
+      renderScreen();
+    })();
+  </script>
+</body>
+</html>
